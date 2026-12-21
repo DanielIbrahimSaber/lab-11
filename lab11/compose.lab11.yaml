@@ -1,0 +1,19 @@
+# Lab 11: one Redis server used as the shared cache tier.
+# The course PostgreSQL (infra/compose.yaml) is the database tier.
+# maxmemory + allkeys-lru make Redis behave like a cache: when it is full it evicts the least
+# recently used keys instead of refusing writes. Persistence is off: a restart starts empty.
+name: csai302-lab11
+
+services:
+  redis:
+    image: redis:7.4
+    restart: "no"
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru",
+              "--save", "", "--appendonly", "no"]
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
